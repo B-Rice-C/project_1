@@ -1,5 +1,12 @@
 package com.banking.dao;
 
-public class AccountDao {
+import com.bank.model.Account;
+import java.util.List;
+
+public interface AccountDao {
+    Account selectAccount(int id);
+    List<Account> selectAllAccounts();
+    boolean insertAccount(Account account);
+    boolean updateAccount(Account account);
     
 }

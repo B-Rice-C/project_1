@@ -1,5 +1,5 @@
 package com.banking.dao.sql;
 
-public class JdbcAccountDao {
+public class CustomerDaoImpl {
     
 }
