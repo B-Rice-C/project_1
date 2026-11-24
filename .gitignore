@@ -1,0 +1,19 @@
+# Maven build output
+target/
+
+# IDE files
+.idea/
+*.iml
+
+# Editor settings (optional)
+.vscode/
+
+# Compiled Java files
+*.class
+
+# Logs
+*.log
+
+# Local configuration and credentials
+application.properties
+.env

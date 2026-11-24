@@ -1,10 +1,4 @@
-## General Notes
-* Original i wanted one table for user, customer employee, it would make some things easier and avoid some joins but the separation felt wrong.
-
-* What i don't like:
-  * phone, address, first_name, last_name, created_at, and status are all repeated in both employee and customer.
-    * This could be fixed by making a person table and having them both inherit from a person table. At that point it would just be back to one table for user, customer and employee. The same logic that lead me to that to begin with.    
-
+## Notes or changes   
 
 ## Relations:
 * One customer || one employee TO one user --- user must be made before customer or employee
@@ -12,21 +6,7 @@
 * One account TO many transactions
 
 ## Tables
-  
-### Users NOT NEEDED
-```PostgreSQL
-CREATE TABLE users (
-    user_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    
-    username VARCHAR(50) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    
-    role VARCHAR(4) NOT NULL CHECK (role IN ('CUST', 'EMP')), -- CUST-Customer EMP-Employee
-    
-    status VARCHAR(8) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'DISABLED', 'FROZEN')),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-```
+
 ### Customers
 ```PostgreSQL
 CREATE TABLE customers (
@@ -79,7 +59,7 @@ CREATE TABLE accounts (
     account_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
 
-    account_number VARCHAR(17) NOT NULL UNIQUE,
+    account_number VARCHAR(17) NOT NULL UNIQUE CHECK (account_number ~ '^[0-9]{1,17}$'),
 
     account_type VARCHAR(8) NOT NULL CHECK (account_type IN ('CHECKING', 'SAVINGS')),
 
@@ -91,8 +71,18 @@ CREATE TABLE accounts (
 );
 ```
 ### Transactions
-Things get odd here. The options were to have a extra columns to have destination and source, amounts account and routing number. Or have one column for each and a transaction_type that determines how each account, amount and routing number is used.
-* this transaction must create an opposite transaction if using a transfer in or out to the internal account number.
+* tranaction_id - the pk on Transaction table
+* account_id - customers account
+* other_account_id - if a second account is involved
+* initiated_employee_id - employee that performed Transaction
+* transaction_type
+  * deposit, withdrawal - no other account
+  * transfer in/out - customer use, between their own or other users accounts (us14)
+  * wire in/out - employee use, between their own or other users accounts (us14)
+* amount - amount of transaction
+* result_balance - accounts resulting balance 
+* transfer_id - the transaction id of the matching transaction
+* created_at - timestamp of transaction
 
 ```PostgreSQL
 CREATE TABLE transactions (
@@ -101,28 +91,35 @@ CREATE TABLE transactions (
     account_id INTEGER NOT NULL REFERENCES accounts(account_id),
     other_account_id INTEGER REFERENCES accounts(account_id),
 
-    initiated_employee_id BIGINT REFERENCES employees(employee_id)
-           CHECK ( transaction_type NOT IN ('WIRE_IN', 'WIRE_OUT') OR initiated_employee_id IS NOT NULL ),
-
+    initiated_employee_id INTEGER REFERENCES employees(employee_id),
+    
     transaction_type VARCHAR(12) NOT NULL
         CHECK (
-        (
-             transaction_type IN ('DEPOSIT', 'WITHDRAWAL')
-             AND other_account_id IS NULL
-        )
-        OR
-        (
-             transaction_type IN (
-                 'TRANSFER_IN', 'TRANSFER_OUT', 'WIRE_IN', 'WIRE_OUT'
-        )
-             AND other_account_id IS NOT NULL
-            AND other_account_id <> account_id
-        )
+            (
+                transaction_type IN ('DEPOSIT', 'WITHDRAWAL')
+                AND other_account_id IS NULL
+            )
+            OR
+            (
+                transaction_type IN ('TRANSFER_IN', 'TRANSFER_OUT')
+                AND other_account_id IS NOT NULL
+                AND other_account_id <> account_id
+                AND initiated_employee_id IS NULL
+                AND transfer_id IS NOT NULL
+            )
+            OR
+            (
+                transaction_type IN ('WIRE_IN', 'WIRE_OUT')
+                AND initiated_employee_id IS NOT NULL
+                AND other_account_id IS NOT NULL
+                AND other_account_id <> account_id
+                AND transfer_id IS NOT NULL
+            )
         ),
 
     amount NUMERIC(11,2) NOT NULL CHECK (amount > 0),
 
-    result_balance NUMERIC(11,2) NOT NULL CHECK (amount >= 0),
+    result_balance NUMERIC(11,2) NOT NULL CHECK (result_balance >= 0),
 
     transfer_id INTEGER,
 
