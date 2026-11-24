@@ -1,6 +1,6 @@
 package com.banking.dao;
 
-import com.bank.model.Account;
+import com.banking.model.Account;
 import java.util.List;
 
 public interface AccountDao {

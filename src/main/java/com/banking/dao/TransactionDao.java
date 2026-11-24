@@ -1,6 +1,6 @@
 package com.banking.dao;
 
-import com.bank.model.Transaction;
+import com.banking.model.Transaction;
 import java.util.List;
 
 public interface TransactionDao {
