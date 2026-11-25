@@ -44,7 +44,9 @@ CREATE TABLE accounts (
     account_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
 
-    account_number VARCHAR(17) NOT NULL UNIQUE CHECK (account_number ~ '^[0-9]{1,17}$'),
+    account_number VARCHAR(17) NOT NULL UNIQUE
+        DEFAULT (floor(random() * 900000000000) + 100000000000)::BIGINT::VARCHAR
+        CHECK (account_number ~ '^[0-9]{1,17}$'),
 
     account_type VARCHAR(8) NOT NULL CHECK (account_type IN ('CHECKING', 'SAVINGS')),
 
@@ -67,6 +69,7 @@ CREATE TABLE transactions (
             (
                 transaction_type IN ('DEPOSIT', 'WITHDRAWAL')
                 AND other_account_id IS NULL
+                AND transfer_id IS NULL
             )
             OR
             (
@@ -88,7 +91,7 @@ CREATE TABLE transactions (
 
     amount NUMERIC(11,2) NOT NULL CHECK (amount > 0),
 
-    result_balance NUMERIC(11,2) NOT NULL CHECK (result_balance >= 0),
+    result_balance NUMERIC(11,2) NOT NULL DEFAULT 0.00 CHECK (result_balance >= 0),
 
     transfer_id INTEGER,
 
