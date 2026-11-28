@@ -1,6 +1,6 @@
 package com.banking;
 
-import static com.banking.util.ConnectionUtil.*;
+import static com.banking.config.PostgresConnection.*;
 import java.sql.SQLException;
 
 import com.banking.dao.*;
@@ -13,15 +13,18 @@ public class Main {
     public static void main(String[] args) {
         postgresConnectionSanityTest();
         printAllCustomers();
+        
     }
 
 
     // Testing access to customer database
     public static void printAllCustomers(){
         CustomerDao CDao = new CustomerDaoImpl();
-        for(Customer c : CDao.selectAllCustomers()){
+        for(Customer c : CDao.selectAll()){
             System.out.println(c);
         }
+        Customer jordan = CDao.searchByUsername("jrivera");
+        System.out.println(jordan);
     }
 
     // This acts as a sanity test to make sure our connection is working

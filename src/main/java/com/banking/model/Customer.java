@@ -1,137 +1,94 @@
-
 package com.banking.model;
 
+import com.banking.enums.CustomerStatus;
+import java.time.OffsetDateTime;
+
 public class Customer {
-    private int customer_id;
-    private String first_name;
-    private String last_name;
-
+    private int customerId;
+    private String firstName;
+    private String lastName;
     private String username;
-    private String password_hash;
-
+    private String passwordHash;
     private String phone;
-
-    private String street_address;
+    private String streetAddress;
     private String city;
     private String state;
-    private String zip_code;
-
-    private String status;
+    private String zipCode;
+    private CustomerStatus status;
+    private OffsetDateTime createdAt;
 
     public Customer() {
     }
 
-    public Customer(int customer_id, String first_name, String last_name,
-                    String username, String password_hash, String phone,
-                    String street_address, String city, String state,
-                    String zip_code, String status) {
-        this.customer_id = customer_id;
-        this.first_name = first_name;
-        this.last_name = last_name;
+    // For creating a new customer (DB generates id, status, createdAt)
+    public Customer(String firstName, String lastName, String username,
+                    String passwordHash, String phone, String streetAddress,
+                    String city, String state, String zipCode) {
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.username = username;
-        this.password_hash = password_hash;
+        this.passwordHash = passwordHash;
         this.phone = phone;
-        this.street_address = street_address;
+        this.streetAddress = streetAddress;
         this.city = city;
         this.state = state;
-        this.zip_code = zip_code;
+        this.zipCode = zipCode;
+    }
+
+    // Full constructor (used by DAO mapRow)
+    public Customer(int customerId, String firstName, String lastName,
+                    String username, String passwordHash, String phone,
+                    String streetAddress, String city, String state,
+                    String zipCode, CustomerStatus status, OffsetDateTime createdAt) {
+        this(firstName, lastName, username, passwordHash, phone, streetAddress, city, state, zipCode);
+        this.customerId = customerId;
         this.status = status;
+        this.createdAt = createdAt;
     }
 
-    // Getters and Setters
+    public int getCustomerId() { return customerId; }
+    public void setCustomerId(int customerId) { this.customerId = customerId; }
 
-    public int getCustomer_id() {
-        return customer_id;
-    }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
 
-    public void setCustomer_id(int customer_id) {
-        this.customer_id = customer_id;
-    }
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
 
-    public String getFirst_name() {
-        return first_name;
-    }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
 
-    public void setFirst_name(String first_name) {
-        this.first_name = first_name;
-    }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 
-    public String getLast_name() {
-        return last_name;
-    }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 
-    public void setLast_name(String last_name) {
-        this.last_name = last_name;
-    }
+    public String getStreetAddress() { return streetAddress; }
+    public void setStreetAddress(String streetAddress) { this.streetAddress = streetAddress; }
 
-    public String getUsername() {
-        return username;
-    }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
+    public String getState() { return state; }
+    public void setState(String state) { this.state = state; }
 
-    public String getPassword_hash() {
-        return password_hash;
-    }
+    public String getZipCode() { return zipCode; }
+    public void setZipCode(String zipCode) { this.zipCode = zipCode; }
 
-    public void setPassword_hash(String password_hash) {
-        this.password_hash = password_hash;
-    }
+    public CustomerStatus getStatus() { return status; }
+    public void setStatus(CustomerStatus status) { this.status = status; }
 
-    public String getPhone() {
-        return phone;
-    }
+    public OffsetDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(OffsetDateTime createdAt) { this.createdAt = createdAt; }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public String getStreet_address() {
-        return street_address;
-    }
-
-    public void setStreet_address(String street_address) {
-        this.street_address = street_address;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    public String getState() {
-        return state;
-    }
-
-    public void setState(String state) {
-        this.state = state;
-    }
-
-    public String getZip_code() {
-        return zip_code;
-    }
-
-    public void setZip_code(String zip_code) {
-        this.zip_code = zip_code;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    @Override 
+    @Override
     public String toString() {
-        return "Customer [customer_id: " + customer_id +
-                " , Customer Name: " + first_name + " " + last_name +
-                " , Customer Phone: " + phone + "]"; 
-    };
+        return "Customer [id=" + customerId
+                + ", name=" + firstName + " " + lastName
+                + ", username=" + username
+                + ", phone=" + phone
+                + ", Address=" + streetAddress + ", " + city + ", " + state + ", " + zipCode
+                + ", status=" + status + "]";
+    }
 }
