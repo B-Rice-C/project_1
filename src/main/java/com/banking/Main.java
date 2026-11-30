@@ -6,12 +6,22 @@ import java.sql.SQLException;
 
 import com.banking.dao.*;
 import com.banking.dao.sql.*;
-
+import com.banking.menu.MainMenu;
+import com.banking.menu.util.UserInput;
 import com.banking.model.*;
 
 
 public class Main {
     public static void main(String[] args) {
+
+        MainMenu mainMenu = new MainMenu();
+
+        try {
+            mainMenu.show();
+        } finally {
+            UserInput.closeScanner();
+        }
+        
         postgresConnectionSanityTest();
         printAllCustomers();
         getMongoClient();
