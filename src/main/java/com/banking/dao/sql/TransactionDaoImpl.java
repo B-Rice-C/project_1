@@ -168,7 +168,7 @@ public class TransactionDaoImpl implements TransactionDao {
                 rs.getString("transaction_type"),
                 rs.getBigDecimal("amount"),
                 rs.getBigDecimal("result_balance"),
-                rs.getObject("transfer_id", Integer.class),
+                rs.getString("transfer_id"),
                 rs.getObject("created_at", OffsetDateTime.class));
     }
 }
