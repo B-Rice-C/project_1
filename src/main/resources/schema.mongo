@@ -2,7 +2,7 @@ db.createCollection("account_notes", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["accountId", "employeeId", "context", "tags", "timestamp"],
+      required: ["accountId", "employeeId", "content", "tags", "timestamp"],
       properties: {
         accountId: {
           bsonType: "int",
@@ -13,10 +13,10 @@ db.createCollection("account_notes", {
           description: "PostgresSQL employees.employeeId"
         },
         transactionId: {
-            bsonType: "int",
+            bsonType: ["int", "null"],
             description: "Optional transactionId"
         },
-        context: {
+        content: {
             bsonType: "string",
             description: "Notes text"
         },
@@ -44,7 +44,7 @@ db.account_notes.createIndex({ tags: 1 });
 db.account_notes.createIndex({ accountId: 1, tags: 1 });        
 db.account_notes.createIndex({ employeeId: 1, timestamp: -1 });
 
-db.createCollection("account_logs", {
+db.createCollection("activity_logs", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
@@ -66,11 +66,11 @@ db.createCollection("account_logs", {
             description: "Type of employee action"
         },
         customerId: {
-            bsonType: "int",
+            bsonType: ["int", "null"],
             description: "PostgresSQL customers.customerId"
         },
         accountId: {
-            bsonType: "int",
+            bsonType: ["int", "null"],
             description: "PostgresSQL account.accountId"
         },
         details: {
