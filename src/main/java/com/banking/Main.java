@@ -1,6 +1,7 @@
 package com.banking;
 
 import static com.banking.config.PostgresConnection.*;
+import static com.banking.config.MongoConnection.*;
 import java.sql.SQLException;
 
 import com.banking.dao.*;
@@ -13,7 +14,7 @@ public class Main {
     public static void main(String[] args) {
         postgresConnectionSanityTest();
         printAllCustomers();
-        
+        getMongoClient();
     }
 
 

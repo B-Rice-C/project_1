@@ -1,0 +1,91 @@
+db.createCollection("account_notes", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["accountId", "employeeId", "context", "tags", "timestamp"],
+      properties: {
+        accountId: {
+          bsonType: "int",
+          description: "PostgresSQL accounts.accountId"
+        },
+        employeeId: {
+          bsonType: "int",
+          description: "PostgresSQL employees.employeeId"
+        },
+        transactionId: {
+            bsonType: "int",
+            description: "Optional transactionId"
+        },
+        context: {
+            bsonType: "string",
+            description: "Notes text"
+        },
+        tags: {
+          bsonType: "array",
+          minItems: 1,
+          uniqueItems: true,          		
+          items: { 
+            bsonType: "string",
+            pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" 
+            },	
+          description: "At least one lowercase, hyphen-separated tag (required)"
+        },
+        timestamp: {
+            bsonType: "date",
+            description: "UTC creation timestamp (required)"
+        }
+      }
+    }
+  }
+});
+
+db.account_notes.createIndex({ accountId: 1, timestamp: -1 });  
+db.account_notes.createIndex({ tags: 1 });                      
+db.account_notes.createIndex({ accountId: 1, tags: 1 });        
+db.account_notes.createIndex({ employeeId: 1, timestamp: -1 });
+
+db.createCollection("account_logs", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["employeeId", "actionType", "details", "timestamp"],
+      properties: {
+        employeeId: {
+          bsonType: "int",
+          description: "PostgresSQL employees.employeeId"
+        },
+        actionType: {
+            bsonType: "string",
+            enum: [
+              "VIEW_CUSTOMER_ACCOUNTS",
+              "WIRE_TRANSFER",
+              "FREEZE_ACCOUNT",
+              "UNFREEZE_ACCOUNT",
+              "CREATE_NOTE"
+            ],
+            description: "Type of employee action"
+        },
+        customerId: {
+            bsonType: "int",
+            description: "PostgresSQL customers.customerId"
+        },
+        accountId: {
+            bsonType: "int",
+            description: "PostgresSQL account.accountId"
+        },
+        details: {
+            bsonType: "string",
+            description: "Summary of the action"
+        },
+        timestamp: {
+            bsonType: "date",
+            description: "UTC creation timestamp (required)"
+        }
+      }
+    }
+  }
+});
+
+db.activity_logs.createIndex({ accountId: 1, timestamp: -1 });  
+db.activity_logs.createIndex({ employeeId: 1, timestamp: -1 }); 
+db.activity_logs.createIndex({ actionType: 1, timestamp: -1 });
