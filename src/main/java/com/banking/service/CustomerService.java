@@ -5,6 +5,7 @@ import java.util.List;
 import com.banking.dao.CustomerDao;
 import com.banking.enums.CustomerStatus;
 import com.banking.model.Customer;
+import com.banking.service.util.PasswordUtil;
 
 public class CustomerService {
 
@@ -106,6 +107,26 @@ public class CustomerService {
             throw new IllegalStateException("Failed - Customer already has this status.");
 
         return customerDao.updateStatus(customerId, status);
+    }
+
+    // ********************
+    // Login
+    // ********************
+
+    public int login(String username, String password) {
+
+        Customer customer = customerDao.searchByUsername(username);
+
+        if (customer == null)
+            return -1;
+
+        if (!PasswordUtil.verifyPassword(password, customer.getPasswordHash()))
+            return -1;
+
+        if (customer.getStatus() != CustomerStatus.ACTIVE)
+            return -1;
+
+        return customer.getCustomerId();
     }
 
     // ********************

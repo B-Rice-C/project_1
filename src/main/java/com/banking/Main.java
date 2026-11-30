@@ -18,7 +18,7 @@ public class Main {
 
         try {
             mainMenu.show();
-        } finally {
+        } finally { 
             UserInput.closeScanner();
         }
         

@@ -5,6 +5,7 @@ import java.util.List;
 import com.banking.dao.EmployeeDao;
 import com.banking.enums.EmployeeStatus;
 import com.banking.model.Employee;
+import com.banking.service.util.PasswordUtil;
 
 public class EmployeeService {
 
@@ -107,6 +108,26 @@ public class EmployeeService {
             throw new IllegalStateException("Failed - Employee already has this status.");
 
         return employeeDao.updateStatus(employeeId, status);
+    }
+
+    // ********************
+    // Login
+    // ********************
+
+    public int login(String username, String password) {
+
+        Employee employee = employeeDao.searchByUsername(username);
+
+        if (employee == null)
+            return -1;
+
+        if (!PasswordUtil.verifyPassword(password, employee.getPasswordHash()))
+            return -1;
+
+        if (employee.getStatus() != EmployeeStatus.ACTIVE)
+            return -1;
+
+        return employee.getEmployeeId();
     }
 
     // ********************
