@@ -14,6 +14,7 @@ import com.banking.dao.AccountNoteDao;
 import com.banking.exception.DatabaseException;
 import com.banking.model.AccountNote;
 import com.mongodb.MongoException;
+import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
@@ -47,6 +48,21 @@ public class AccountNoteDaoImpl implements AccountNoteDao{
         } catch (MongoException e) {
             throw new DatabaseException("Error creating account note for account id: " + note.getAccountId(), e);
         }
+    }
+
+    @Override 
+    public List<AccountNote> findAllNotes(){
+        List<AccountNote> result = new ArrayList<>();
+        List<Document> documents = new ArrayList<>();
+        
+        getCollection().find()
+                        .sort(Sorts.descending("timestamp"))
+                        .into(documents);
+
+        for(Document doc : documents){
+            result.add(mapDocument(doc));
+        }
+        return result;
     }
 
    @Override

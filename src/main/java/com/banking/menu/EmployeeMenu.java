@@ -1,8 +1,10 @@
 package com.banking.menu;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+
 
 import com.banking.dao.AccountDao;
 import com.banking.dao.mongo.AccountNoteDaoImpl;
@@ -12,6 +14,7 @@ import com.banking.dao.sql.CustomerDaoImpl;
 import com.banking.dao.sql.EmployeeDaoImpl;
 import com.banking.dao.sql.TransactionDaoImpl;
 import com.banking.enums.ActivityActionType;
+import com.banking.enums.CustomerStatus;
 import com.banking.exception.DatabaseException;
 import com.banking.exception.ValidationException;
 import com.banking.menu.util.Auth;
@@ -20,6 +23,8 @@ import com.banking.menu.util.PrintTransactions;
 import com.banking.menu.util.UserInput;
 import com.banking.menu.util.UserOutput;
 import com.banking.model.Account;
+import com.banking.model.AccountNote;
+import com.banking.model.ActivityLog;
 import com.banking.model.Customer;
 import com.banking.model.Employee;
 import com.banking.model.Transaction;
@@ -82,7 +87,7 @@ public class EmployeeMenu {
             output.clearScreen("Employe Menu");
             System.out.println("Employee: " + employee.getFirstName() + employee.getLastName());
             System.out.println("""
-                    1. Find customer by username
+                    1. Find customer
                     2. Open account by ID
                     3. Search notes across all accounts
                     4. View open suspicious activity flags
@@ -92,7 +97,16 @@ public class EmployeeMenu {
 
             switch(input.readMenu(6)){
                 case 1 -> findCustomer(employee);
-                case 2 ->   showAccount(employee, accounts.getAccountById(input.readInt("Account ID: ")));
+                case 2 -> {
+                    try{
+                        showAccount(employee, accounts.getAccountById(input.readInt("Account ID: ")));
+                    } catch (Exception e){
+                        System.out.println("Can't find account.");
+                    }
+                }
+                case 3 -> printNotes(notes.getAllNotes(employee));
+                case 4 -> showOpenFlags(employee);
+                case 5 -> filterLogs(employee);
                 case 6 -> { return; }
             }
         }
@@ -101,17 +115,68 @@ public class EmployeeMenu {
     }
 
     private void findCustomer(Employee employee){
-        Customer customer = customers.getCustomerByUsername(input.readString("Customer username: "));
-        if (customer == null) {
-            throw new ValidationException("Customer not found.");
+
+        String username = input.readString("Customer username (Enter to search by Id): ");
+        Customer customer;
+        Integer customerId = null;
+        if(username.isBlank()){
+            customerId = input.readOptionalInt("Customer Id (Enter to go back): ");
+            if(customerId == null){
+                return;
+            }
+
         }
-        int customerId = customer.getCustomerId();
+
+        customer = customerId != null ? customers.getCustomerById(customerId) :  
+                                        customers.getCustomerByUsername(username);
+        if (customer == null) {
+            System.out.println("Customer not found.");
+            return;
+        }
+        customerId = customer.getCustomerId();
+        
+        // Customer account menu
+        while(true){
+            output.clearScreen("Customer Details");
+            System.out.println("Customer ID: " + customer.getCustomerId() + " | " + customer.getFirstName() + " " + customer.getLastName() + " Status - " + customer.getStatus());
+
+            boolean active = customer.getStatus() == CustomerStatus.ACTIVE;
+            String action = active ? "Close" : "Activate";
+
+            System.out.println("1. View account");
+            System.out.println("2. " + action + " customer profile");
+            System.out.println("3. Back");
+
+            switch (input.readMenu(3)) {
+                case 1 -> viewAccounts(employee, customerId);
+                case 2 -> {
+                    if(input.readBoolean(action + " Customer ID: " + customer.getCustomerId() + " | " 
+                    + customer.getFirstName() + " " + customer.getLastName() + " Current Status - " + customer.getStatus())){
+
+                        CustomerStatus newStatus = active ? CustomerStatus.CLOSED : CustomerStatus.ACTIVE;
+
+                        if(customers.updateCustomerStatus(customerId, newStatus)){
+                            System.out.println("Updated customer status to: " + newStatus + ".");
+                            customer.setStatus(newStatus);
+                        } else {
+                            System.out.println("Couldnt update customer status.");
+                            return;
+                        }
+                    }
+                }
+                case 3 -> {return;}
+            }
+
+        }
+
+        
+    }
+
+    private void viewAccounts(Employee employee, int customerId){
         List<Account> customerAccounts = accounts.getAccountsByCustomerId(customerId);
         
-        System.out.println("Customer ID: " + customer.getCustomerId() + " | " + customer.getFirstName() + " " + customer.getLastName());
-
         log(employee, ActivityActionType.VIEW_CUSTOMER_ACCOUNTS, customerId, null, "Viewed customer accounts");
-        
+
         if (customerAccounts.isEmpty()) {
             System.out.println("This customer has no accounts.");
             return;
@@ -128,12 +193,15 @@ public class EmployeeMenu {
             for(Account account : customerAccounts) {
                 if(account.getAccountId() == accountId){
                     showAccount(employee, account);
+                    return;
                 }
             }
-        }
+        } 
+        System.out.println("Couldn't find associated account.");
     }
 
     private void showAccount(Employee employee, Account account){
+    
        boolean logged = log(employee, ActivityActionType.VIEW_CUSTOMER_ACCOUNTS, account.getCustomerId(), account.getAccountId(), "Opened account details.");
        
         while(true) {
@@ -164,6 +232,10 @@ public class EmployeeMenu {
                 case 3 -> changeAccountStatus(employee, account, frozen);
                 case 4 -> addNote(employee, account.getAccountId(), false);
                 case 5 -> addNote(employee, account.getAccountId(), true);
+                case 6 -> printNotes(notes.getNotesForAccount(employee, account.getAccountId()));
+                case 7 -> searchNotes(employee, account.getAccountId());
+                case 8 -> filterNotes(employee, account);
+                case 9 -> printLogs(activity.getLogsForAccount(employee, account.getAccountId()));
                 case 10 -> {return;}
             }
         }
@@ -180,8 +252,8 @@ public class EmployeeMenu {
     private void WireTransfer(Employee employee, Account source){
         Account destination = requireAccount(input.readString("Destination account number: "));
         BigDecimal amount = input.readBigDecimal("Ammount: ");
-        String requester = input.readString("Requested By: ");
-        String reason = input.readString("Reason for the transfer: ");
+        String requester = input.readRequiredString("Requested By: ");
+        String reason = input.readRequiredString("Reason for the transfer: ");
 
         Customer fromCustomer = customers.getCustomerById(source.getCustomerId());
         Customer toCustomer = customers.getCustomerById(destination.getCustomerId());
@@ -226,7 +298,7 @@ public class EmployeeMenu {
             throw new ValidationException("This account is closed.");
         }
 
-        String note = input.readString(unfreeze ? "Reason for unfreezing: " : "Reason for freezing: ");
+        String note = input.readRequiredString(unfreeze ? "Reason for unfreezing: " : "Reason for freezing: ");
         if (!input.readBoolean(unfreeze ? "Confirm unfreeze" : "Confirm freeze")) {
             return;
         }
@@ -255,7 +327,7 @@ public class EmployeeMenu {
         List<String> availableTags = notes.getAvailableTags(employee).stream().sorted().toList();
         System.out.println("Available tags: " + String.join(", ", availableTags));
 
-        String content = input.readString("Note: ");
+        String content = input.readRequiredString("Note: ");
         String enteredTags = input.readString(suspicious
                 ? "Additional comma-separated tags (optional): "
                 : "Comma-separated tags: ");
@@ -267,17 +339,83 @@ public class EmployeeMenu {
                     : Arrays.asList(("suspicious-activity," + enteredTags).split(",", -1));
         }
 
-        Integer transactionId = input.readInt("Related transaction ID (optional): ");
-        List<Transaction> transactionList = transactions.getTransactionsByAccountId(accountId);
-        for(Transaction transaction : transactionList){
-            if(transaction.getTransactionId() == transactionId){
-                notes.createNote(employee, accountId, transactionId, content, tags);
-                System.out.println("Account note saved.");
-                return;
-            }
+        Integer transactionId = input.readOptionalInt("Related transaction ID (optional): ");
+        if(transactionId != null && transactions.getTransactionsByAccountId(accountId)
+            .stream().noneMatch(transactions -> transactions.getTransactionId() == transactionId)){
+            System.out.println("Transcation Id: " + transactionId + " is not associated to account id: " + accountId);
+            System.out.println("Accoount note was NOT SAVED!");
+            return;
+        }
+
+        notes.createNote(employee, accountId, transactionId, content, tags);
+        System.out.println("Account note saved.");
+
+    }
+
+     private void searchNotes(Employee employee, Integer accountId) {
+        List<String> tags = Arrays.asList(input.readString("Comma-separated tags: ").split(",", -1));
+        boolean matchAll = input.readBoolean("Require all entered tags");
+        printNotes(notes.searchNotesByTags(employee, accountId, tags, matchAll));
+    }
+
+    private void filterNotes(Employee employee, Account account){
+        Integer authorId = input.readInt("Author employee ID: ");
+        String tag = input.readString("Tag (optional):");
+        Instant start = input.readDate("Start date (YYYY-MM-DD, optional): ", false);
+        Instant end = input.readDate("End date (YYYY-MM-DD, optional): ", true);
+        printNotes(notes.filterNotes(employee, account.getAccountId(), authorId, tag, start, end));
+
+    }
+
+    private void printNotes(List<AccountNote> results){
+        if(results.isEmpty()){
+            System.out.println("There are no notes.");
+            return;
+        }
+
+        for(AccountNote note : results){
+            System.out.printf("%s Account %d | Employee %d | Transaction %d | %n Content: %s%n Tags %s%n %n",
+                note.getTimestamp(), note.getAccountId(), note.getEmployeeId(), note.getTransactionId(), note.getContent(), note.getTags()
+            );
         }
 
     }
+
+    private void showOpenFlags(Employee employee) {
+        List<Integer> accountIds = notes.getAccountsWithOpenSuspiciousFlags(employee);
+        if (accountIds.isEmpty()) {
+            System.out.println("There are no open suspicious activity flags.");
+        } else {
+            System.out.println("Flagged account IDs: " + accountIds);
+        }
+    }
+
+    private void filterLogs(Employee employee) {
+        Integer employeeId = input.readOptionalInt("Employee ID (optional): ");
+        System.out.println("Action types: " + Arrays.toString(ActivityActionType.values()));
+        ActivityActionType actionType = input.readAction("Action Type (optional): ");
+        
+        Instant start = input.readDate("Start date (YYYY-MM-DD, optional): ", false);
+        Instant end = input.readDate("End date (YYYY-MM-DD, optional): ", true);
+        printLogs(activity.filterLogs(employee, employeeId, actionType, start, end));
+    }
+
+    
+
+    private void printLogs(List<ActivityLog> results){
+        if(results.isEmpty()){
+            System.out.println("There are no logs.");
+            return;
+        }
+
+        for(ActivityLog log : results){
+            System.out.printf("%s Employee %d - %s | Customer %d | Account %d | %n Details: %s%n%n",
+                                log.getTimestamp(), log.getEmployeeId(), log.getActionType(), log.getCustomerId(), log.getAccountId(), log.getDetails()
+            );
+        }
+
+    }
+
 
     private boolean note(Employee employee, int accountId, Integer transactionId, String content, List<String> tags){
        

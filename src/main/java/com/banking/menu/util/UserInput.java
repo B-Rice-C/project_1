@@ -1,9 +1,14 @@
 package com.banking.menu.util;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
+
+import com.banking.enums.ActivityActionType;
+
 
 public class UserInput {
 
@@ -20,6 +25,15 @@ public class UserInput {
         return scanner.nextLine().trim();
     }
 
+    public String readRequiredString(String message){
+        String value = readString(message);
+        while(value == null || value.isBlank()) {
+            System.out.println("This field is required.");
+            value = readString(message);
+        }
+        return value;
+    }
+
     public int readInt(String message) {
         while (true) {
             try {
@@ -28,6 +42,15 @@ public class UserInput {
                 System.out.println("Failed - Please enter a valid integer.");
             }
         }
+    }
+
+    public Integer readOptionalInt(String message) {
+        String value = readString(message);
+        if(value.isBlank()){
+            return null;
+        }
+
+        return Integer.valueOf(value);
     }
 
     public int readMenu(int numOfMenuOptions) {
@@ -59,9 +82,35 @@ public class UserInput {
             try {
                 return LocalDate.parse(readString(message));
             } catch (DateTimeParseException e) {
-                System.out.println("Failed - Please enter a date in MM-DD-YYYY format.");
+                System.out.println("Failed - Please enter a date in YYYY-MM-DD format.");
             }
         }
+    }
+
+    // reads localdate and converts to Instant to search timestamps
+    public Instant readDate(String message, boolean endOfDay){
+        String value = readString(message);
+        if(value.isBlank()){
+            return null;
+        }
+
+        while (true) {
+            try {
+                LocalDate date =  LocalDate.parse(value);
+                ZoneId zone = ZoneId.systemDefault();
+
+                // gets one millisecond before midnight of given day
+                if(endOfDay){
+                    return date.plusDays(1).atStartOfDay(zone).toInstant().minusMillis(1);
+                }
+                return date.atStartOfDay(zone).toInstant();
+
+            } catch (DateTimeParseException e) {
+                System.out.println("Failed - Please enter a date in YYYY-MM-DD format.");
+            }   
+        }
+        
+        
     }
 
     public boolean readBoolean(String message) {
@@ -80,6 +129,28 @@ public class UserInput {
 
     public String readPassword(String message) {
         return readString(message);
+    }
+
+    public ActivityActionType readAction(String message){
+        while (true) {
+            String input = readString(message);
+            if(input.isBlank()){
+                return null;
+            }
+
+            String normalized = input.trim()
+                            .toUpperCase()
+                            .replaceAll("[\\s-]+", "_")   // spaces or hyphens into underscores
+                            .replaceAll("_{2,}", "_")     // removes duplicate underscores
+                            .replaceAll("^_|_$", "");     // removes leading/trailing hyphens
+        
+            try {
+                return ActivityActionType.valueOf(normalized);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Not an action type");
+            }
+        }
+        
     }
 
     // ********************

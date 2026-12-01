@@ -85,6 +85,10 @@ public class AccountNoteService {
         
             return saved;
     }
+    public List<AccountNote> getAllNotes(Employee employee){
+        requireActiveEmployee(employee);
+        return accountNoteDao.findAllNotes();
+    }
 
     public List<AccountNote> getNotesForAccount(Employee employee, int accountId) {
         requireActiveEmployee(employee);
@@ -192,4 +196,6 @@ public class AccountNoteService {
             throw new UnauthorizedException("An active employee is required.");
         }
     }
+
+    
 }

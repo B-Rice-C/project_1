@@ -9,6 +9,8 @@ public interface AccountNoteDao {
     AccountNote create(AccountNote note);
     List<AccountNote> findByAccountId(int accountId);
 
+    List<AccountNote> findAllNotes();
+
     List<AccountNote> findByAccountIdAndAnyTags(int accountId, List<String> tags);
     List<AccountNote> findByAccountIdAndAllTags(int accountId, List<String> tags);
     List<AccountNote> findByAnyTags(List<String> tags);
