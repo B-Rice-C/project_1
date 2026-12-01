@@ -40,7 +40,7 @@ public class TransactionDaoImpl implements TransactionDao {
                     transaction_type,
                     amount,
                     result_balance,
-                    transfer_id,
+                    transfer_id
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
@@ -61,7 +61,7 @@ public class TransactionDaoImpl implements TransactionDao {
                     insertPs.setString(4, trans.getTransactionType());
                     insertPs.setBigDecimal(5, trans.getAmount());
                     insertPs.setBigDecimal(6, trans.getResultBalance());
-                    insertPs.setObject(7, trans.getTransferId(), Types.INTEGER);
+                    insertPs.setObject(7, trans.getTransferId());
                     if (insertPs.executeUpdate() != 1) {
                         conn.rollback();
                         return false;
@@ -74,7 +74,7 @@ public class TransactionDaoImpl implements TransactionDao {
                 throw e;
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Unable to complete the transaction.");
+            throw new DatabaseException("Unable to complete the transaction.", e);
         }
     }
 

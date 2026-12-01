@@ -16,7 +16,7 @@ public class EmployeeDaoImpl implements EmployeeDao {
     @Override
     public List<Employee> selectAll() {
         List<Employee> employees = new ArrayList<>();
-        String query = "SELECT * FROM bank.employees";
+        String query = "SELECT * FROM employees";
 
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -34,7 +34,7 @@ public class EmployeeDaoImpl implements EmployeeDao {
 
     @Override
     public Employee searchByUsername(String username) {
-        String query = "SELECT * FROM bank.employees WHERE username = ?";
+        String query = "SELECT * FROM employees WHERE username = ?";
 
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
@@ -55,7 +55,7 @@ public class EmployeeDaoImpl implements EmployeeDao {
 
     @Override
     public Employee searchById(int employeeId) {
-        String query = "SELECT * FROM bank.employees WHERE employee_id = ?";
+        String query = "SELECT * FROM employees WHERE employee_id = ?";
 
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
@@ -77,7 +77,7 @@ public class EmployeeDaoImpl implements EmployeeDao {
     @Override
     public boolean create(Employee employee) {
         String query = """
-                INSERT INTO bank.employees
+                INSERT INTO employees
                 (first_name, last_name, username, password_hash, phone, street_address, city, state, zip_code)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
@@ -104,7 +104,7 @@ public class EmployeeDaoImpl implements EmployeeDao {
     @Override
     public Employee updateProfile(Employee employee) {
         String query = """
-                UPDATE bank.employees
+                UPDATE employees
                 SET first_name = ?, last_name = ?, phone = ?,
                     street_address = ?, city = ?, state = ?, zip_code = ?
                 WHERE employee_id = ?
@@ -138,7 +138,7 @@ public class EmployeeDaoImpl implements EmployeeDao {
     @Override
     public boolean updateStatus(int employeeId, EmployeeStatus status) {
         String query = """
-                UPDATE bank.employees
+                UPDATE employees
                 SET status = ?
                 WHERE employee_id = ?
                 """;

@@ -16,7 +16,7 @@ public class CustomerDaoImpl implements CustomerDao {
     @Override
     public List<Customer> selectAll() {
         List<Customer> customers = new ArrayList<>();
-        String query = "SELECT * FROM bank.customers";
+        String query = "SELECT * FROM customers";
 
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -34,7 +34,7 @@ public class CustomerDaoImpl implements CustomerDao {
 
     @Override
     public Customer searchByUsername(String username) {
-        String query = "SELECT * FROM bank.customers WHERE username = ?";
+        String query = "SELECT * FROM customers WHERE username = ?";
 
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
@@ -55,7 +55,7 @@ public class CustomerDaoImpl implements CustomerDao {
 
     @Override
     public Customer searchById(int customerId) {
-        String query = "SELECT * FROM bank.customers WHERE customer_id = ?";
+        String query = "SELECT * FROM customers WHERE customer_id = ?";
 
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
@@ -77,7 +77,7 @@ public class CustomerDaoImpl implements CustomerDao {
     @Override
     public boolean create(Customer customer) {
         String query = """
-                INSERT INTO bank.customers
+                INSERT INTO customers
                 (first_name, last_name, username, password_hash, phone, street_address, city, state, zip_code)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
@@ -104,7 +104,7 @@ public class CustomerDaoImpl implements CustomerDao {
     @Override
     public Customer updateProfile(Customer customer) {
         String query = """
-                UPDATE bank.customers
+                UPDATE customers
                 SET first_name = ?, last_name = ?, phone = ?,
                     street_address = ?, city = ?, state = ?, zip_code = ?
                 WHERE customer_id = ?
@@ -138,7 +138,7 @@ public class CustomerDaoImpl implements CustomerDao {
     @Override
     public boolean updateStatus(int customerId, CustomerStatus status) {
         String query = """
-                UPDATE bank.customers
+                UPDATE customers
                 SET status = ?
                 WHERE customer_id = ?
                 """;

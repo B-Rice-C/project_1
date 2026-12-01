@@ -93,7 +93,7 @@ CREATE TABLE transactions (
 
     result_balance NUMERIC(11,2) NOT NULL DEFAULT 0.00 CHECK (result_balance >= 0),
 
-    transfer_id INTEGER,
+    transfer_id TEXT,
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
