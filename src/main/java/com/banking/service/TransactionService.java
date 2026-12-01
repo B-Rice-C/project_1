@@ -7,13 +7,18 @@ import java.util.UUID;
 
 import com.banking.dao.AccountDao;
 import com.banking.dao.TransactionDao;
+import com.banking.dao.sql.AccountDaoImpl;
+import com.banking.dao.sql.TransactionDaoImpl;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
 
 public class TransactionService {
-
     private final AccountDao accountDao;
     private final TransactionDao transactionDao;
+
+    public TransactionService() {
+        this(new AccountDaoImpl(), new TransactionDaoImpl());
+    }
 
     public TransactionService(AccountDao accountDao,
             TransactionDao transactionDao) {
