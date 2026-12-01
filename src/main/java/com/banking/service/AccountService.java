@@ -4,16 +4,19 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.banking.dao.AccountDao;
+import com.banking.dao.sql.AccountDaoImpl;
 import com.banking.model.Account;
 
 public class AccountService {
 
     private final AccountDao accountDao;
 
+    public AccountService() {
+        this(new AccountDaoImpl());
+    }
     public AccountService(AccountDao accountDao) {
         this.accountDao = accountDao;
     }
-
     // **************
     // Create Account
     // **************

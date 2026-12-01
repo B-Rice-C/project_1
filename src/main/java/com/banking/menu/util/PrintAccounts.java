@@ -6,7 +6,8 @@ import com.banking.model.Account;
 
 public final class PrintAccounts {
     private static String separator = "==========================================================";
-    public PrintAccounts() {
+
+    private PrintAccounts() {
     }
 
     public static void printAccount(Account account) {
@@ -29,8 +30,7 @@ public final class PrintAccounts {
     }
 
     private static void printBody(Account account) {
-        System.out.printf("%-12d %-15s %-12s %12.2f %-10s%n",
-                account.getAccountId(),
+        System.out.printf("%-15s %-12s %12.2f %-10s%n",
                 account.getAccountNumber(),
                 account.getAccountType(),
                 account.getBalance(),
