@@ -14,4 +14,17 @@ public class PostgresConnection {
 
         return DriverManager.getConnection(url, user, password);
     }
+
+     public static void postgresConnectionSanityTest() {
+        
+        try {
+            System.out.println("Env Var");
+            getConnection();
+
+            System.out.println("Connection was successful");
+        }catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Connection was NOT sucessful");
+        }
+    }
 }
