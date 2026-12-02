@@ -3,7 +3,7 @@ package com.banking.menu.util.accounts;
 import java.util.List;
 
 import com.banking.exception.DatabaseException;
-import com.banking.menu.util.UserInput;
+import com.banking.menu.util.io.UserInput;
 import com.banking.model.Account;
 import com.banking.service.AccountService;
 

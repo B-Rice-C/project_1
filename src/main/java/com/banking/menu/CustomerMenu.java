@@ -2,11 +2,11 @@ package com.banking.menu;
 
 import com.banking.exception.DatabaseException;
 import com.banking.menu.util.Auth;
-import com.banking.menu.util.UserInput;
-import com.banking.menu.util.UserOutput;
 import com.banking.menu.util.accounts.CloseAccount;
 import com.banking.menu.util.accounts.OpenAccount;
 import com.banking.menu.util.accounts.ViewAccounts;
+import com.banking.menu.util.io.UserInput;
+import com.banking.menu.util.io.UserOutput;
 import com.banking.menu.util.transactions.DepositOrWithdraw;
 import com.banking.menu.util.transactions.TransactionHistory;
 import com.banking.menu.util.transactions.Transfer;

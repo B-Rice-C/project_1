@@ -1,7 +1,7 @@
 package com.banking.menu.util.accounts;
 
 import com.banking.exception.DatabaseException;
-import com.banking.menu.util.UserOutput;
+import com.banking.menu.util.io.UserOutput;
 
 public class ViewAccounts {
 

@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.banking.exception.DatabaseException;
-import com.banking.menu.util.UserInput;
-import com.banking.menu.util.UserOutput;
 import com.banking.menu.util.accounts.PrintAccounts;
+import com.banking.menu.util.io.UserInput;
+import com.banking.menu.util.io.UserOutput;
 import com.banking.model.Account;
 import com.banking.service.AccountService;
 import com.banking.service.TransactionService;

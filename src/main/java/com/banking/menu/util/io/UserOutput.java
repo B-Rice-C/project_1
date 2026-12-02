@@ -1,4 +1,4 @@
-package com.banking.menu.util;
+package com.banking.menu.util.io;
 
 public class UserOutput {
 

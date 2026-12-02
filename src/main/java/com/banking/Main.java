@@ -6,7 +6,7 @@ import java.sql.SQLException;
 
 
 import com.banking.menu.MainMenu;
-import com.banking.menu.util.UserInput;
+import com.banking.menu.util.io.UserInput;
 
 
 

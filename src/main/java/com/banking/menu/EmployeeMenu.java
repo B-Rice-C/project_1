@@ -19,9 +19,9 @@ import com.banking.exception.DatabaseException;
 import com.banking.exception.ValidationException;
 import com.banking.menu.util.Auth;
 import com.banking.menu.util.accounts.PrintAccounts;
+import com.banking.menu.util.io.UserInput;
+import com.banking.menu.util.io.UserOutput;
 import com.banking.menu.util.transactions.PrintTransactions;
-import com.banking.menu.util.UserInput;
-import com.banking.menu.util.UserOutput;
 import com.banking.model.Account;
 import com.banking.model.AccountNote;
 import com.banking.model.ActivityLog;
@@ -50,7 +50,6 @@ public class EmployeeMenu {
     private final ActivityLogService activity = new ActivityLogService(new ActivityLogDaoImpl());
     private final AccountNoteService notes =
             new AccountNoteService(new AccountNoteDaoImpl(), accountDao, activity);
-
 
     // ********************
     // Employee Menu
