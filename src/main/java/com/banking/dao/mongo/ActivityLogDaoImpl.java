@@ -20,6 +20,9 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
 
 public class ActivityLogDaoImpl implements ActivityLogDao {
+
+    public ActivityLogDaoImpl() {
+    }
     private static final String COLLECTION_NAME = "activity_logs";
 
     private MongoCollection<Document> getCollection() {

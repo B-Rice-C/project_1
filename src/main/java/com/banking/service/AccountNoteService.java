@@ -10,6 +10,8 @@ import java.util.Set;
 
 import com.banking.dao.AccountDao;
 import com.banking.dao.AccountNoteDao;
+import com.banking.dao.mongo.AccountNoteDaoImpl;
+import com.banking.dao.sql.AccountDaoImpl;
 import com.banking.enums.ActivityActionType;
 import com.banking.enums.EmployeeStatus;
 import com.banking.exception.UnauthorizedException;
@@ -43,6 +45,12 @@ public class AccountNoteService {
     private final AccountDao accountDao;
     private final ActivityLogService activityLogService;
 
+    public AccountNoteService(){
+        this.accountNoteDao = new AccountNoteDaoImpl();
+        this.accountDao = new AccountDaoImpl();
+        this.activityLogService = new ActivityLogService();
+    }
+
     public AccountNoteService(AccountNoteDao accountNoteDao,
                               AccountDao accountDao,
                               ActivityLogService activityLogService) {
@@ -68,7 +76,7 @@ public class AccountNoteService {
             accountId,
             employee.getEmployeeId(),
             transactionId,
-            content,
+            content.trim(),
             normalizedTags
         );
 

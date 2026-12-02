@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 
 import com.banking.dao.ActivityLogDao;
+import com.banking.dao.mongo.ActivityLogDaoImpl;
 import com.banking.enums.ActivityActionType;
 import com.banking.enums.EmployeeStatus;
 import com.banking.exception.DatabaseException;
@@ -14,6 +15,10 @@ import com.banking.model.Employee;
 
 public class ActivityLogService {
     private final ActivityLogDao activityLogDao;
+
+    public ActivityLogService(){
+        this.activityLogDao = new ActivityLogDaoImpl();
+    }
 
     public ActivityLogService(ActivityLogDao activityLogDao) {
         this.activityLogDao = activityLogDao;
