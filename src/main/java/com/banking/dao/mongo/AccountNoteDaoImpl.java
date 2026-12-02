@@ -14,7 +14,6 @@ import com.banking.dao.AccountNoteDao;
 import com.banking.exception.DatabaseException;
 import com.banking.model.AccountNote;
 import com.mongodb.MongoException;
-import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
