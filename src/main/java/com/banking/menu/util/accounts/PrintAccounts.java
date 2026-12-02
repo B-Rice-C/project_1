@@ -1,4 +1,4 @@
-package com.banking.menu.util;
+package com.banking.menu.util.accounts;
 
 import java.util.List;
 
@@ -24,8 +24,8 @@ public final class PrintAccounts {
     }
 
     private static void printHeader() {
-        System.out.printf("%-12s %-15s %-12s %12s %-10s%n",
-                "ID", "Account Number", "Type", "Balance", "Status");
+        System.out.printf("%-15s %-12s %12s %-10s%n",
+                "Account Number", "Type", "Balance", "Status");
         System.out.println(separator);
     }
 

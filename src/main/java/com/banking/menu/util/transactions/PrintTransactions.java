@@ -1,4 +1,4 @@
-package com.banking.menu.util;
+package com.banking.menu.util.transactions;
 
 import java.util.List;
 import java.time.format.DateTimeFormatter;

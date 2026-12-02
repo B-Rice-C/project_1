@@ -69,9 +69,6 @@ public class AccountService {
         if (!accountNumber.matches("[0-9]+"))
             throw new IllegalArgumentException("Failed - Account number must contain only digits.");
 
-        if (accountNumber.length() != 10)
-            throw new IllegalArgumentException("Failed - Account number must be 10 digits.");
-
         return accountDao.getAccountByNumber(accountNumber);
     }
 

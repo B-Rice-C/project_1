@@ -19,35 +19,33 @@ public class CustomerService {
     // Create Customer
     // ********************
 
-    // TODO Hashed passwords - don't know the best way to handle this yet
     public boolean createCustomer(String firstName, String lastName,
-            String username, String passwordHash, String phone,
+            String username, String password, String phone,
             String streetAddress, String city, String state, String zipCode) {
 
         Customer customer = new Customer(
-                0,
                 firstName,
                 lastName,
                 username,
-                passwordHash,
+                null,
                 phone,
                 streetAddress,
                 city,
                 state,
-                zipCode,
-                null,
-                null);
+                zipCode);
 
         validateProfile(customer);
 
         if (username == null || username.isBlank())
             throw new IllegalArgumentException("Failed - Username is required.");
 
-        if (passwordHash == null || passwordHash.isBlank())
+        if (password == null || password.isBlank())
             throw new IllegalArgumentException("Failed - Password is required.");
 
         if (customerDao.searchByUsername(username) != null)
             throw new IllegalStateException("Failed - Username is already taken.");
+
+        customer.setPasswordHash(PasswordUtil.hashPassword(password));
 
         return customerDao.create(customer);
     }

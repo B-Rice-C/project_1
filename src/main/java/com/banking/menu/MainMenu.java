@@ -28,21 +28,12 @@ public class MainMenu {
             System.out.println("4. Exit");
 
             switch (input.readMenu(4)) {
-                case 1:
-                    customerMenu.startCustomerMenu();
-                    break;
-                case 2:
-                    employeeMenu.startEmployeeMenu();
-                    break;
-                case 3:
-                    registerMenu.startRegisterMenu();
-                    break;
-                case 4:
-                    running = false;
-
+                case 1 -> customerMenu.startCustomerMenu();
+                case 2 -> employeeMenu.startEmployeeMenu();
+                case 3 -> registerMenu.startRegisterMenu();
+                case 4 -> running = false;
             }
         }
-
         output.clearScreen("Goodbye");
         System.out.println("Thank you for choosing Moneybags Bank.");
     }
