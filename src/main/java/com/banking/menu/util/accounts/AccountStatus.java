@@ -40,6 +40,7 @@ public class AccountStatus {
         }
 
         System.out.println(unfreeze ? "Account unfrozen." : "Account frozen.");
+        account.setStatus(unfreeze ? "ACTIVE" : "FROZEN");
 
         activityLogs.log(employee, unfreeze ? ActivityActionType.UNFREEZE_ACCOUNT : ActivityActionType.FREEZE_ACCOUNT,
                 account.getCustomerId(), accountId, unfreeze ? "Unfroze account." : "Froze account.");
