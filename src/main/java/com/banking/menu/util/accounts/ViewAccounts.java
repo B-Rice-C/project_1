@@ -1,6 +1,6 @@
 package com.banking.menu.util.accounts;
 
-import com.banking.exception.DatabaseException;
+import com.banking.menu.util.MenuUtil;
 import com.banking.menu.util.io.UserOutput;
 
 public class ViewAccounts {
@@ -11,13 +11,9 @@ public class ViewAccounts {
     public void view(int customerId) {
         output.clearScreen("View Accounts");
 
-        try {
+        MenuUtil.performAction("Failed - Unable to retrieve accounts.", () -> {
             accountSelector.printCustomerAccounts(customerId);
-        } catch (DatabaseException e) {
-            System.out.println("Failed - Unable to retrieve accounts.");
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
+        });
 
         output.clearConfirm("Customer Menu");
     }

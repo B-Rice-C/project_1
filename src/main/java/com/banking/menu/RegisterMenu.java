@@ -1,7 +1,7 @@
 package com.banking.menu;
 
 import com.banking.dao.sql.CustomerDaoImpl;
-import com.banking.exception.DatabaseException;
+import com.banking.menu.util.MenuUtil;
 import com.banking.menu.util.io.UserInput;
 import com.banking.menu.util.io.UserOutput;
 import com.banking.service.CustomerService;
@@ -20,27 +20,30 @@ public class RegisterMenu {
 
         output.clearScreen("Customer Registration");
 
-        try {
-            String firstName = input.readString("Enter first name: ");
-            String lastName = input.readString("Enter last name: ");
-            String phone = input.readString("Enter phone number: ");
-            String streetAddress = input.readString("Enter street address: ");
-            String city = input.readString("Enter city: ");
-            String state = input.readString("Enter state: ").toUpperCase();
-            String zipCode = input.readString("Enter ZIP code: ");
+        String firstName = input.readString("Enter first name: ");
+        String lastName = input.readString("Enter last name: ");
+        String phone = input.readString("Enter phone number: ");
+        String streetAddress = input.readString("Enter street address: ");
+        String city = input.readString("Enter city: ");
+        String state = input.readString("Enter state: ").toUpperCase();
+        String zipCode = input.readString("Enter ZIP code: ");
 
-            System.out.println();
+        System.out.println();
 
-            String username = input.readString("Enter username: ");
-            String password = input.readPassword("Enter password: ");
-            String confirmPassword = input.readPassword("Confirm password: ");
+        String username = input.readString("Enter username: ");
+        String password = input.readPassword("Enter password: ");
+        String confirmPassword = input.readPassword("Confirm password: ");
 
-            if (!password.equals(confirmPassword))
-                throw new IllegalArgumentException("Failed - Passwords do not match.");
+        if (!password.equals(confirmPassword)) {
+            System.out.println("Failed - Passwords do not match.");
+            output.clearConfirm("Main Menu");
+            return;
+        }
 
-            if (!input.readBoolean("\nWould you like to confirm registration?"))
-                return;
+        if (!input.readBoolean("\nWould you like to confirm registration?"))
+            return;
 
+        MenuUtil.performAction("Failed - Unable to register customer.", () -> {
             boolean success = customerService.createCustomer(
                     firstName,
                     lastName,
@@ -52,17 +55,8 @@ public class RegisterMenu {
                     state,
                     zipCode);
 
-            if (success)
-                System.out.println("Customer successfully registered!");
-            else
-                System.out.println("Failed - Unable to register customer.");
-
-        } catch (DatabaseException e) {
-            System.out.println("Failed - Unable to register customer.");
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println(e.getMessage());
-        }
+            output.printResult(success, "Registration");
+        });
 
         output.clearConfirm("Main Menu");
     }

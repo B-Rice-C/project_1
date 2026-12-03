@@ -6,6 +6,7 @@ import java.util.List;
 import com.banking.dao.AccountDao;
 import com.banking.dao.sql.AccountDaoImpl;
 import com.banking.model.Account;
+import com.banking.service.util.ValidationUtil;
 
 public class AccountService {
 
@@ -14,6 +15,7 @@ public class AccountService {
     public AccountService() {
         this(new AccountDaoImpl());
     }
+
     public AccountService(AccountDao accountDao) {
         this.accountDao = accountDao;
     }
@@ -23,11 +25,8 @@ public class AccountService {
 
     public Account createAccount(int customerId, String accountType) {
 
-        if (customerId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid customer ID.");
-
-        if (accountType == null || accountType.isBlank())
-            throw new IllegalArgumentException("Failed - Account type is required.");
+        ValidationUtil.validateId(customerId, "customer");
+        ValidationUtil.validateRequired(accountType, "Account type");
 
         if (!"CHECKING".equals(accountType)
                 && !"SAVINGS".equals(accountType))
@@ -38,7 +37,7 @@ public class AccountService {
         Account account = new Account(
                 0,
                 customerId,
-                null, 
+                null,
                 accountType,
                 startingBalance,
                 "ACTIVE",
@@ -53,16 +52,14 @@ public class AccountService {
 
     public Account getAccountById(int accountId) {
 
-        if (accountId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid account ID.");
+        ValidationUtil.validateId(accountId, "account");
 
         return accountDao.getAccountById(accountId);
     }
 
     public Account getAccountByNumber(String accountNumber) {
 
-        if (accountNumber == null || accountNumber.isBlank())
-            throw new IllegalArgumentException("Failed - Account number is required.");
+        ValidationUtil.validateRequired(accountNumber, "Account number");
 
         accountNumber = accountNumber.trim();
 
@@ -74,8 +71,7 @@ public class AccountService {
 
     public List<Account> getAccountsByCustomerId(int customerId) {
 
-        if (customerId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid customer ID.");
+        ValidationUtil.validateId(customerId, "customer");
 
         return accountDao.getAccountsByCustomerId(customerId);
     }

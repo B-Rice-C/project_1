@@ -1,6 +1,6 @@
 package com.banking.menu.util.accounts;
 
-import com.banking.exception.DatabaseException;
+import com.banking.menu.util.MenuUtil;
 import com.banking.menu.util.io.UserInput;
 import com.banking.menu.util.io.UserOutput;
 import com.banking.model.Account;
@@ -32,7 +32,7 @@ public class OpenAccount {
             }
         }
 
-        try {
+        MenuUtil.performAction("Failed - Unable to open account.", () -> {
             Account account = accountService.createAccount(customerId, accountType);
 
             if (account == null) {
@@ -41,11 +41,7 @@ public class OpenAccount {
                 System.out.println("Account successfully opened!");
                 PrintAccounts.printAccount(account);
             }
-        } catch (DatabaseException e) {
-            System.out.println("Failed - Unable to open account.");
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
+        });
 
         output.clearConfirm("Customer Menu");
     }

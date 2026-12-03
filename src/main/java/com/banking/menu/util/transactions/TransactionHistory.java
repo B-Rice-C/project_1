@@ -3,10 +3,10 @@ package com.banking.menu.util.transactions;
 import java.time.LocalDate;
 import java.util.List;
 
-import com.banking.exception.DatabaseException;
-import com.banking.menu.util.accounts.AccountSelector;
+import com.banking.menu.util.MenuUtil;
 import com.banking.menu.util.io.UserInput;
 import com.banking.menu.util.io.UserOutput;
+import com.banking.menu.util.accounts.AccountSelector;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
 import com.banking.service.TransactionService;
@@ -26,13 +26,11 @@ public class TransactionHistory {
 
         output.clearScreen("Transaction History");
 
-        try {
+        MenuUtil.performAction("Failed - Unable to retrieve transactions.", () -> {
             Account account = accountSelector.selectByCustomerId(customerId);
 
-            if (account == null) {
-                output.clearConfirm("Customer Menu");
+            if (account == null)
                 return;
-            }
 
             output.clearScreen("Transaction History");
 
@@ -59,13 +57,7 @@ public class TransactionHistory {
                 System.out.println("No transactions found.");
             else
                 PrintTransactions.printTransactions(transactions);
-
-        } catch (DatabaseException e) {
-            System.out.println("Failed - Unable to retrieve transactions.");
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println(e.getMessage());
-        }
+        });
 
         output.clearConfirm("Customer Menu");
     }
@@ -88,21 +80,22 @@ public class TransactionHistory {
                 7. Cancel
                 """);
 
-    String transactionType = switch (input.readMenu(7)) {
-        case 1 -> "DEPOSIT";
-        case 2 -> "WITHDRAWAL";
-        case 3 -> "TRANSFER_IN";
-        case 4 -> "TRANSFER_OUT";
-        case 5 -> "WIRE_IN";
-        case 6 -> "WIRE_OUT";
-        default -> null;
-    };
+        String transactionType = switch (input.readMenu(7)) {
+            case 1 -> "DEPOSIT";
+            case 2 -> "WITHDRAWAL";
+            case 3 -> "TRANSFER_IN";
+            case 4 -> "TRANSFER_OUT";
+            case 5 -> "WIRE_IN";
+            case 6 -> "WIRE_OUT";
+            default -> null;
+        };
 
-    if (transactionType == null)
-        return null;
+        if (transactionType == null)
+            return null;
 
-    return transactionService.getTransactionsByType(accountId, transactionType);
-}
+        return transactionService.getTransactionsByType(accountId, transactionType);
+    }
+
     // ********************
     // Transactions by Date
     // ********************

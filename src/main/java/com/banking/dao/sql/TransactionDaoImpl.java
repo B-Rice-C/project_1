@@ -5,13 +5,14 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import com.banking.config.PostgresConnection;
 import com.banking.dao.TransactionDao;
+import com.banking.dao.util.JdbcUtil;
 import com.banking.exception.DatabaseException;
 import com.banking.model.Transaction;
 
@@ -21,17 +22,28 @@ public class TransactionDaoImpl implements TransactionDao {
     // Create Transaction/s
     // ********************
 
+    // In - transaction or transactions
+    // create transaction/s 
+    // updates the account balances
+    // returns true if all succeed
+    // rolls back if failed
+
+    // pass one transaction for withdraw or deposit 
+    // pass two for transfer or wire
+
     @Override
     public boolean createTransaction(Transaction... transactions) {
         if (transactions == null || transactions.length == 0) {
             return false;
         }
+
         String updateStatement = """
                 UPDATE accounts
                 SET balance = ?
                 WHERE account_id = ?
                     AND status = 'ACTIVE'
                 """;
+
         String insertStatement = """
                 INSERT INTO transactions (
                     account_id,
@@ -44,31 +56,25 @@ public class TransactionDaoImpl implements TransactionDao {
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
+
         try (Connection conn = PostgresConnection.getConnection()) {
             conn.setAutoCommit(false);
+
             try (PreparedStatement updatePs = conn.prepareStatement(updateStatement);
-                    PreparedStatement insertPs = conn.prepareStatement(insertStatement)) {
+                PreparedStatement insertPs = conn.prepareStatement(insertStatement)) {
+
+                // Update the balance and record each transaction.
                 for (Transaction trans : transactions) {
-                    updatePs.setBigDecimal(1, trans.getResultBalance());
-                    updatePs.setInt(2, trans.getAccountId());
-                    if (updatePs.executeUpdate() != 1) {
-                        conn.rollback();
-                        return false;
-                    }
-                    insertPs.setInt(1, trans.getAccountId());
-                    insertPs.setObject(2, trans.getOtherAccountId(), Types.INTEGER);
-                    insertPs.setObject(3, trans.getInitiatedEmployeeId(), Types.INTEGER);
-                    insertPs.setString(4, trans.getTransactionType());
-                    insertPs.setBigDecimal(5, trans.getAmount());
-                    insertPs.setBigDecimal(6, trans.getResultBalance());
-                    insertPs.setObject(7, trans.getTransferId());
-                    if (insertPs.executeUpdate() != 1) {
+                    if (!updateBalance(updatePs, trans) ||
+                        !insertTransaction(insertPs, trans)) {
                         conn.rollback();
                         return false;
                     }
                 }
+
                 conn.commit();
                 return true;
+
             } catch (Exception e) {
                 conn.rollback();
                 throw e;
@@ -78,36 +84,30 @@ public class TransactionDaoImpl implements TransactionDao {
         }
     }
 
-    // *****************
+    // ********************
     // Get Transaction/s
-    // *****************
+    // ********************
 
     @Override
     public List<Transaction> getTransactionsByAccountId(int accountId) {
-        List<Transaction> transactions = new ArrayList<>();
         String selectStatement = """
                 SELECT *
                 FROM transactions
                 WHERE account_id = ?
                 ORDER BY created_at DESC
                 """;
-        try (Connection conn = PostgresConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(selectStatement)) {
-            ps.setInt(1, accountId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    transactions.add(transactionFromResultSet(rs));
-                }
-            }
-        } catch (SQLException e) {
-            throw new DatabaseException("Unable to retrieve transactions by account ID.", e);
-        }
-        return transactions;
+
+        return JdbcUtil.queryList(
+                selectStatement,
+                "Unable to retrieve transactions by account ID.",
+                ps -> ps.setInt(1, accountId),
+                rs -> transactionFromResultSet(rs));
     }
 
     @Override
-    public List<Transaction> getTransactionsByDate(int accountId, LocalDate startDate, LocalDate endDate) {
-        List<Transaction> transactions = new ArrayList<>();
+    public List<Transaction> getTransactionsByDate(
+            int accountId, LocalDate startDate, LocalDate endDate) {
+
         String selectStatement = """
                 SELECT *
                 FROM transactions
@@ -116,26 +116,22 @@ public class TransactionDaoImpl implements TransactionDao {
                     AND created_at < ?
                 ORDER BY created_at DESC
                 """;
-        try (Connection conn = PostgresConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(selectStatement)) {
-            ps.setInt(1, accountId);
-            ps.setObject(2, startDate);
-            ps.setObject(3, endDate.plusDays(1));
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    transactions.add(transactionFromResultSet(rs));
-                }
-            }
-        } catch (SQLException e) {
-            throw new DatabaseException("Unable to retrieve transactions by date.");
-        }
-        return transactions;
+
+        return JdbcUtil.queryList(
+                selectStatement,
+                "Unable to retrieve transactions by date.",
+                ps -> {
+                    ps.setInt(1, accountId);
+                    ps.setObject(2, startDate);
+                    ps.setObject(3, endDate.plusDays(1));
+                },
+                rs -> transactionFromResultSet(rs));
     }
 
     @Override
     public List<Transaction> getTransactionsByType(
             int accountId, String transactionType) {
-        List<Transaction> transactions = new ArrayList<>();
+
         String selectStatement = """
                 SELECT *
                 FROM transactions
@@ -143,22 +139,53 @@ public class TransactionDaoImpl implements TransactionDao {
                     AND transaction_type = ?
                 ORDER BY created_at DESC
                 """;
-        try (Connection conn = PostgresConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(selectStatement)) {
-            ps.setInt(1, accountId);
-            ps.setString(2, transactionType);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    transactions.add(transactionFromResultSet(rs));
-                }
-            }
-        } catch (SQLException e) {
-            throw new DatabaseException("Unable to retrieve transactions by type.");
-        }
-        return transactions;
+
+        return JdbcUtil.queryList(
+                selectStatement,
+                "Unable to retrieve transactions by type.",
+                ps -> {
+                    ps.setInt(1, accountId);
+                    ps.setString(2, transactionType);
+                },
+                rs -> transactionFromResultSet(rs));
     }
 
-    private Transaction transactionFromResultSet(ResultSet rs) throws SQLException {
+    // ********************
+    // Shared
+    // ********************
+
+    // In - prepared statement and transaction.
+    // updates the account balance
+    // returns true if successful
+    private boolean updateBalance(PreparedStatement ps, Transaction trans)
+            throws SQLException {
+
+        ps.setBigDecimal(1, trans.getResultBalance());
+        ps.setInt(2, trans.getAccountId());
+
+        return ps.executeUpdate() == 1;
+    }
+
+    // In - a prepared statement and transaction
+    // inserts the transaction
+    // returns true if successful
+    private boolean insertTransaction(PreparedStatement ps, Transaction trans)
+            throws SQLException {
+
+        ps.setInt(1, trans.getAccountId());
+        ps.setObject(2, trans.getOtherAccountId(), Types.INTEGER);
+        ps.setObject(3, trans.getInitiatedEmployeeId(), Types.INTEGER);
+        ps.setString(4, trans.getTransactionType());
+        ps.setBigDecimal(5, trans.getAmount());
+        ps.setBigDecimal(6, trans.getResultBalance());
+        ps.setObject(7, trans.getTransferId());
+
+        return ps.executeUpdate() == 1;
+    }
+
+    // Converts a database row into a Transaction
+    private Transaction transactionFromResultSet(ResultSet rs)
+            throws SQLException {
 
         return new Transaction(
                 rs.getInt("transaction_id"),

@@ -47,10 +47,8 @@ public class CustomerProfile {
                     }
                 }
 
-                if (customerService.updateCustomerProfile(customer) != null)
-                    System.out.println("Profile successfully updated!");
-                else
-                    System.out.println("Failed - Unable to update profile.");
+                boolean success = customerService.updateCustomerProfile(customer) != null;
+                output.printResult(success, "Profile update");
 
             } catch (DatabaseException e) {
                 System.out.println("Failed - Unable to retrieve or update profile.");

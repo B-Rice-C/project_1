@@ -6,6 +6,7 @@ import com.banking.dao.CustomerDao;
 import com.banking.enums.CustomerStatus;
 import com.banking.model.Customer;
 import com.banking.service.util.PasswordUtil;
+import com.banking.service.util.ValidationUtil;
 
 public class CustomerService {
 
@@ -36,11 +37,8 @@ public class CustomerService {
 
         validateProfile(customer);
 
-        if (username == null || username.isBlank())
-            throw new IllegalArgumentException("Failed - Username is required.");
-
-        if (password == null || password.isBlank())
-            throw new IllegalArgumentException("Failed - Password is required.");
+        ValidationUtil.validateRequired(username, "Username");
+        ValidationUtil.validateRequired(password, "Password");
 
         if (customerDao.searchByUsername(username) != null)
             throw new IllegalStateException("Failed - Username is already taken.");
@@ -56,16 +54,14 @@ public class CustomerService {
 
     public Customer getCustomerById(int customerId) {
 
-        if (customerId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid customer ID.");
+        ValidationUtil.validateId(customerId, "customer");
 
         return customerDao.searchById(customerId);
     }
 
     public Customer getCustomerByUsername(String username) {
 
-        if (username == null || username.isBlank())
-            throw new IllegalArgumentException("Failed - Username is required.");
+        ValidationUtil.validateRequired(username, "Username");
 
         return customerDao.searchByUsername(username);
     }
@@ -133,34 +129,12 @@ public class CustomerService {
 
     private void validateProfile(Customer customer) {
 
-        if (customer.getFirstName() == null || customer.getFirstName().isBlank())
-            throw new IllegalArgumentException("Failed - First name is required.");
-
-        if (customer.getLastName() == null || customer.getLastName().isBlank())
-            throw new IllegalArgumentException("Failed - Last name is required.");
-
-        if (customer.getPhone() == null || customer.getPhone().isBlank())
-            throw new IllegalArgumentException("Failed - Phone number is required.");
-
-        if (!customer.getPhone().matches("[0-9]{10}"))
-            throw new IllegalArgumentException("Failed - Phone number must be 10 digits.");
-
-        if (customer.getStreetAddress() == null || customer.getStreetAddress().isBlank())
-            throw new IllegalArgumentException("Failed - Street address is required.");
-
-        if (customer.getCity() == null || customer.getCity().isBlank())
-            throw new IllegalArgumentException("Failed - City is required.");
-
-        if (customer.getState() == null || customer.getState().isBlank())
-            throw new IllegalArgumentException("Failed - State is required.");
-
-        if (!customer.getState().matches("[A-Z]{2}"))
-            throw new IllegalArgumentException("Failed - State must be a two letter abbreviation.");
-
-        if (customer.getZipCode() == null || customer.getZipCode().isBlank())
-            throw new IllegalArgumentException("Failed - ZIP code is required.");
-
-        if (!customer.getZipCode().matches("[0-9]{5}"))
-            throw new IllegalArgumentException("Failed - ZIP code must be 5 digits.");
+    ValidationUtil.validateRequired(customer.getFirstName(), "First name");
+    ValidationUtil.validateRequired(customer.getLastName(), "Last name");
+    ValidationUtil.validatePhone(customer.getPhone());
+    ValidationUtil.validateRequired(customer.getStreetAddress(), "Street address");
+    ValidationUtil.validateRequired(customer.getCity(), "City");
+    ValidationUtil.validateState(customer.getState());
+    ValidationUtil.validateZipCode(customer.getZipCode());
     }
 }

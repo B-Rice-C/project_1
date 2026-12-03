@@ -11,6 +11,7 @@ import com.banking.dao.sql.AccountDaoImpl;
 import com.banking.dao.sql.TransactionDaoImpl;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
+import com.banking.service.util.ValidationUtil;
 
 public class TransactionService {
     private final AccountDao accountDao;
@@ -75,8 +76,7 @@ public class TransactionService {
     public boolean wireTransfer(int fromAccountId, int toAccountId,
             BigDecimal amount, int employeeId) {
 
-        if (employeeId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid employee ID.");
+        ValidationUtil.validateId(employeeId, "employee");
 
         return transferFunds(fromAccountId, toAccountId,
                 amount, employeeId, "WIRE");
@@ -88,8 +88,7 @@ public class TransactionService {
 
     public List<Transaction> getTransactionsByAccountId(int accountId) {
 
-        if (accountId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid account ID.");
+        ValidationUtil.validateId(accountId, "account");
 
         return transactionDao.getTransactionsByAccountId(accountId);
     }
@@ -97,8 +96,7 @@ public class TransactionService {
     public List<Transaction> getTransactionsByDate(
             int accountId, LocalDate startDate, LocalDate endDate) {
 
-        if (accountId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid account ID.");
+        ValidationUtil.validateId(accountId, "account");
 
         if (startDate == null)
             throw new IllegalArgumentException("Failed - Start date is required.");
@@ -116,11 +114,8 @@ public class TransactionService {
     public List<Transaction> getTransactionsByType(
             int accountId, String transactionType) {
 
-        if (accountId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid account ID.");
-
-        if (transactionType == null || transactionType.isBlank())
-            throw new IllegalArgumentException("Failed - Transaction type is required.");
+        ValidationUtil.validateId(accountId, "account");
+        ValidationUtil.validateRequired(transactionType, "Transaction type");
 
         transactionType = transactionType.trim();
 
@@ -154,8 +149,7 @@ public class TransactionService {
 
     private Account validateActiveAccount(int accountId) {
 
-        if (accountId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid account ID.");
+        ValidationUtil.validateId(accountId, "account");
 
         Account account = accountDao.getAccountById(accountId);
 

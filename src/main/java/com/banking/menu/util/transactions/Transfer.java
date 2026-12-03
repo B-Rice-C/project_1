@@ -2,10 +2,10 @@ package com.banking.menu.util.transactions;
 
 import java.math.BigDecimal;
 
-import com.banking.exception.DatabaseException;
-import com.banking.menu.util.accounts.AccountSelector;
+import com.banking.menu.util.MenuUtil;
 import com.banking.menu.util.io.UserInput;
 import com.banking.menu.util.io.UserOutput;
+import com.banking.menu.util.accounts.AccountSelector;
 import com.banking.model.Account;
 import com.banking.service.AccountService;
 import com.banking.service.TransactionService;
@@ -22,13 +22,12 @@ public class Transfer {
 
         output.clearScreen("Transfer");
 
-        try {
+        MenuUtil.performAction("Failed - Unable to complete transfer.", () -> {
             System.out.println("Select the account to transfer from.");
 
             Account fromAccount = accountSelector.selectByCustomerId(customerId);
 
             if (fromAccount == null) {
-                output.clearConfirm("Customer Menu");
                 return;
             }
 
@@ -38,7 +37,6 @@ public class Transfer {
 
             if (toAccount == null) {
                 System.out.println("Failed - Account not found.");
-                output.clearConfirm("Customer Menu");
                 return;
             }
 
@@ -52,17 +50,8 @@ public class Transfer {
                     toAccount.getAccountId(),
                     amount);
 
-            if (success)
-                System.out.println("Transfer successful!");
-            else
-                System.out.println("Failed - Unable to complete transfer.");
-
-        } catch (DatabaseException e) {
-            System.out.println("Failed - Unable to complete transfer.");
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println(e.getMessage());
-        }
+            output.printResult(success, "Transfer");
+        });
 
         output.clearConfirm("Customer Menu");
     }

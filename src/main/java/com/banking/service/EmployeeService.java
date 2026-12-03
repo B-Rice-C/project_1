@@ -6,6 +6,7 @@ import com.banking.dao.EmployeeDao;
 import com.banking.enums.EmployeeStatus;
 import com.banking.model.Employee;
 import com.banking.service.util.PasswordUtil;
+import com.banking.service.util.ValidationUtil;
 
 public class EmployeeService {
 
@@ -14,8 +15,6 @@ public class EmployeeService {
     public EmployeeService(EmployeeDao employeeDao) {
         this.employeeDao = employeeDao;
     }
-
-    // TODO Hashed passwords - don't know the best way to handle this yet
 
     // ********************
     // Create Employee
@@ -41,11 +40,8 @@ public class EmployeeService {
 
         validateProfile(employee);
 
-        if (username == null || username.isBlank())
-            throw new IllegalArgumentException("Failed - Username is required.");
-
-        if (passwordHash == null || passwordHash.isBlank())
-            throw new IllegalArgumentException("Failed - Password is required.");
+        ValidationUtil.validateRequired(username, "Username");
+        ValidationUtil.validateRequired(passwordHash, "Password");
 
         if (employeeDao.searchByUsername(username) != null)
             throw new IllegalStateException("Failed - Username is already taken.");
@@ -59,16 +55,14 @@ public class EmployeeService {
 
     public Employee getEmployeeById(int employeeId) {
 
-        if (employeeId <= 0)
-            throw new IllegalArgumentException("Failed - Invalid employee ID.");
+        ValidationUtil.validateId(employeeId, "employee");
 
         return employeeDao.searchById(employeeId);
     }
 
     public Employee getEmployeeByUsername(String username) {
 
-        if (username == null || username.isBlank())
-            throw new IllegalArgumentException("Failed - Username is required.");
+        ValidationUtil.validateRequired(username, "Username");
 
         return employeeDao.searchByUsername(username);
     }
@@ -135,35 +129,12 @@ public class EmployeeService {
     // ********************
 
     private void validateProfile(Employee employee) {
-
-        if (employee.getFirstName() == null || employee.getFirstName().isBlank())
-            throw new IllegalArgumentException("Failed - First name is required.");
-
-        if (employee.getLastName() == null || employee.getLastName().isBlank())
-            throw new IllegalArgumentException("Failed - Last name is required.");
-
-        if (employee.getPhone() == null || employee.getPhone().isBlank())
-            throw new IllegalArgumentException("Failed - Phone number is required.");
-
-        if (!employee.getPhone().matches("[0-9]{10}"))
-            throw new IllegalArgumentException("Failed - Phone number must be 10 digits.");
-
-        if (employee.getStreetAddress() == null || employee.getStreetAddress().isBlank())
-            throw new IllegalArgumentException("Failed - Street address is required.");
-
-        if (employee.getCity() == null || employee.getCity().isBlank())
-            throw new IllegalArgumentException("Failed - City is required.");
-
-        if (employee.getState() == null || employee.getState().isBlank())
-            throw new IllegalArgumentException("Failed - State is required.");
-
-        if (!employee.getState().matches("[A-Z]{2}"))
-            throw new IllegalArgumentException("Failed - State must be a two letter abbreviation.");
-
-        if (employee.getZipCode() == null || employee.getZipCode().isBlank())
-            throw new IllegalArgumentException("Failed - ZIP code is required.");
-
-        if (!employee.getZipCode().matches("[0-9]{5}"))
-            throw new IllegalArgumentException("Failed - ZIP code must be 5 digits.");
+        ValidationUtil.validateRequired(employee.getFirstName(), "First name");
+        ValidationUtil.validateRequired(employee.getLastName(), "Last name");
+        ValidationUtil.validatePhone(employee.getPhone());
+        ValidationUtil.validateRequired(employee.getStreetAddress(), "Street address");
+        ValidationUtil.validateRequired(employee.getCity(), "City");
+        ValidationUtil.validateState(employee.getState());
+        ValidationUtil.validateZipCode(employee.getZipCode());
     }
 }

@@ -25,4 +25,27 @@ public class UserOutput {
         input.readString("\nPress Enter to continue...");
         clearScreen(title);
     }
+
+    // ********************
+    // Other helpers 
+    // ********************
+
+    // In - a message and displays a success message.
+    public void success(String message) {
+        System.out.println(message + " successful!");
+    }
+
+    // In - a message and displays a failure message.
+    public void failure(String message) {
+        System.out.println("Failed - " + message);
+    }
+
+    // In - the result and  name.
+    // Displays a success or failure message
+    public void printResult(boolean success, String action) {
+        if (success)
+            success(action);
+        else
+            failure("Unable to complete " + action.toLowerCase() + ".");
+    }
 }
