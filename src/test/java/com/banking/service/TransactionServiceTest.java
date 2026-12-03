@@ -2,7 +2,9 @@ package com.banking.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
@@ -146,5 +148,43 @@ class TransactionServiceTest {
                 transactionService.getTransactionsByType(1, "INVALID_TYPE"));
 
         verifyNoInteractions(transactionDao);
+    }
+
+    @Test
+    void getTransactionsByAccountId_validId_returnsTransactionsFromDao() {
+        Transaction tx = new Transaction(1, "DEPOSIT", new BigDecimal("100.00"), new BigDecimal("100.00"));
+        when(transactionDao.getTransactionsByAccountId(1)).thenReturn(List.of(tx));
+
+        List<Transaction> result = transactionService.getTransactionsByAccountId(1);
+
+        assertEquals(1, result.size());
+        assertEquals("DEPOSIT", result.get(0).getTransactionType());
+        verify(transactionDao).getTransactionsByAccountId(1);
+    }
+
+    @Test
+    void getTransactionsByDate_validDateRange_returnsTransactionsFromDao() {
+        LocalDate start = LocalDate.of(2026, 11, 1);
+        LocalDate end = LocalDate.of(2026, 11, 30);
+        Transaction tx = new Transaction(1, "WITHDRAWAL", new BigDecimal("50.00"), new BigDecimal("50.00"));
+
+        when(transactionDao.getTransactionsByDate(1, start, end)).thenReturn(List.of(tx));
+
+        List<Transaction> result = transactionService.getTransactionsByDate(1, start, end);
+
+        assertEquals(1, result.size());
+        assertEquals(new BigDecimal("50.00"), result.get(0).getAmount());
+        verify(transactionDao).getTransactionsByDate(1, start, end);
+    }
+
+    @Test
+    void getTransactionsByType_validTypeWithWhitespace_trimsAndDelegatesToDao() {
+        Transaction tx = new Transaction(1, "WIRE_OUT", new BigDecimal("500.00"), new BigDecimal("500.00"));
+        when(transactionDao.getTransactionsByType(1, "WIRE_OUT")).thenReturn(List.of(tx));
+
+        List<Transaction> result = transactionService.getTransactionsByType(1, "  WIRE_OUT  ");
+
+        assertEquals(1, result.size());
+        verify(transactionDao).getTransactionsByType(1, "WIRE_OUT");
     }
 }
