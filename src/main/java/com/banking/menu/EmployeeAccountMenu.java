@@ -81,6 +81,7 @@ public class EmployeeAccountMenu {
             if(!logged) {
                 System.out.println("Warning - The account view could not be logged in the activity log.");
             }
+            account = accounts.getAccountById(account.getAccountId());
             PrintAccounts.printAccount(account);
             System.out.printf("""
 

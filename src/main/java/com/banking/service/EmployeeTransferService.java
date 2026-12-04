@@ -43,8 +43,15 @@ public class EmployeeTransferService {
         List<String> tags = accountNoteService.normalizeAndValidateTags(rawTags);
 
         // PostgreSQL commits first
-        boolean transferred = transactionService.wireTransfer(
+        boolean transferred;
+        try {
+            transferred = transactionService.wireTransfer(
                 fromAccountId, toAccountId, amount, actor.getEmployeeId());
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+            transferred = false;
+        }
+        
         if (!transferred) {
             return new OperationResult(false, "Wire transfer failed.", null);
         }
