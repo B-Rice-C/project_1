@@ -1,85 +1,57 @@
-## Notes or changes   
+# File Structure
 
-## TODO
+Files with similar responsibilities are grouped on the same line. Folder paths are combined where there is only one level of nesting.
 
-- JUnit testing
-- note/
-- audit/
-- config/
-- docs/
-- src/main/resources/
-
-## Suggested Architecture (From Requirements)
-
-Example using the customer feature:
-
-- Customer.java - Model layer
-- CustomerDao.java - Data Access layer
-- JdbcCustomerDao.java - Data Access layer
-- CustomerService.java - Service layer
-- CustomerMenu.java - Presentation layer
-- Configuration layer - Don't know how that is going to look yet.
-
-## File Structure
-
-- docs/
-  - ...
-- src/
-  - main/
-    - resources/
-      - ...
-    - java/com/banking/
-      - Main.java
-      - config/ - Configuration layer
-        - ...
-      - model/ - Model layer
-        - Customer.java
-        - Employee.java
-        - Account.java
-        - Transaction.java
-      - dao/ - Data Access layer
-        - CustomerDao.java
-        - EmployeeDao.java
-        - AccountDao.java
-        - TransactionDao.java
-        - sql/ - PostgreSQL implementations
-          - JdbcCustomerDao.java
-          - JdbcEmployeeDao.java
-          - JdbcAccountDao.java
-          - JdbcTransactionDao.java
-        - mongo/ - MongoDB implementations
-          - ...
-      - service/ - Service layer
-        - CustomerService.java
-        - EmployeeService.java
-        - AccountService.java
-        - TransactionService.java
-      - menu/ - Presentation layer
-        - CustomerMenu.java
-        - EmployeeMenu.java
-        - AccountMenu.java
-        - TransactionMenu.java
-      - exception/
-        - Only shared and custom exceptions.
-  - test/
-    - java/com/bank/
-      - ...
-
-## Architecture Notes
-
-- **Model:** Represents application data using Java classes.
-- **DAO:** Defines database operations through interfaces.
-- **SQL implementations:** Use JDBC to interact with PostgreSQL.
-- **MongoDB implementations:** Use the MongoDB Java Driver to interact with MongoDB.
-- **Service:** Handles business logic, validation, permissions, and banking operations.
-- **Menu:** Handles console input and output without directly accessing databases.
-- **Configuration:** Manages database connections, external settings, and dependency creation.
-- **Exception:** Contains custom exceptions used throughout the application.
-
-## Database Transaction Notes
-
-- Account balances and transaction records must be updated together.
-- Account and transaction DAOs must participate in the same JDBC transaction when transferring money.
-- If any part of a transfer fails, PostgreSQL must roll back all changes.
-- The service layer should depend on DAO interfaces rather than JDBC classes.
-- MongoDB logging failures must not undo completed PostgreSQL banking transactions.
+- **docs/** — Project documentation
+	- .Requirements.md, file structure.md, sql structure.md
+- **src/main/java/com/banking/** — Application source code
+	- Main.java — Application entry point
+	- **config/** — Database connections and configuration
+		- MongoConnection.java, PostgresConnection.java
+	- **dao/** — Interfaces defining database operations
+		- AccountDao.java, CustomerDao.java, EmployeeDao.java, TransactionDao.java
+		- AccountNoteDao.java, ActivityLogDao.java
+		- **sql/** — PostgreSQL DAO implementations
+			- AccountDaoImpl.java, CustomerDaoImpl.java, EmployeeDaoImpl.java, TransactionDaoImpl.java
+		- **mongo/** — MongoDB DAO implementations
+			- AccountNoteDaoImpl.java, ActivityLogDaoImpl.java
+		- **util/** — Shared JDBC operations
+			- JdbcUtil.java
+	- **enums/** — Defined values for statuses and employee actions
+		- CustomerStatus.java, EmployeeStatus.java, ActivityActionType.java
+	- **exception/** — Custom application exceptions
+		- DatabaseException.java, UnauthorizedException.java, ValidationException.java
+	- **menu/** — Console menus and navigation
+		- MainMenu.java, RegisterMenu.java, CustomerMenu.java
+		- EmployeeMenu.java, EmployeeAccountMenu.java, EmployeeCustomers.java
+		- **util/** — Reusable console operations
+			- Auth.java, MenuUtil.java — Authentication and menu utilities
+			- **accounts/** — Account selection, management and display
+				- AccountSelector.java, AccountStatus.java, CloseAccount.java, OpenAccount.java, PrintAccounts.java, ViewAccounts.java
+			- **io/** — Console input and output
+				- UserInput.java, UserOutput.java
+			- **logs/** — Activity log display and filtering
+				- ActivityLogs.java
+			- **notes/** — Account note creation, display and searching
+				- AccountNotes.java
+			- **transactions/** — Banking transaction prompts and history
+				- DepositOrWithdraw.java, Transfer.java, WireTransfer.java, PrintTransactions.java, TransactionHistory.java
+			- **user/** — Customer profile management
+				- CustomerProfile.java
+	- **model/** — Application data and operation results
+		- Account.java, Customer.java, Employee.java, Transaction.java
+		- AccountNote.java, ActivityLog.java, OperationResult.java
+	- **service/** — Business logic, validation and banking workflows
+		- AccountService.java, CustomerService.java, EmployeeService.java — Account and user management
+		- TransactionService.java, EmployeeTransferService.java — Money movement
+		- AccountNoteService.java, ActivityLogService.java — Notes and activity logging
+		- **util/** — Shared password and validation utilities
+			- PasswordUtil.java, ValidationUtil.java
+- **src/main/resources/** — Database schema scripts
+	- schema.sql, schema.mongo
+- **src/test/java/com/banking/service/** — Service layer unit tests
+	- AccountServiceTest.java, CustomerServiceTest.java, EmployeeServiceTest.java
+	- TransactionServiceTest.java, EmployeeTransferServiceTest.java
+	- AccountNoteServiceTest.java, ActivityLogServiceTest.java
+- pom.xml — Maven dependencies and build configuration
+- README.md — Project overview and setup instructions

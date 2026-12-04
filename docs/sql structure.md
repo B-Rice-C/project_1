@@ -1,128 +1,56 @@
-## Notes or changes   
+PostgreSQL Structure
+PostgreSQL stores customers, employees, accounts, and transactions. See src/main/resources/schema.sql for the full schema.
 
-## Relations:
-* One customer || one employee TO one user --- user must be made before customer or employee
-* One customer TO many accounts
-* One account TO many transactions
-
-## Tables
-
-### Customers
-```PostgreSQL
-CREATE TABLE customers (
-    customer_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-
-    first_name VARCHAR(50) NOT NULL,
-    last_name VARCHAR(50) NOT NULL,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-
-    phone VARCHAR(10) NOT NULL,
-
-    street_address VARCHAR(100) NOT NULL,
-    city VARCHAR(50) NOT NULL,
-    state VARCHAR(2) NOT NULL,
-    zip_code VARCHAR(5) NOT NULL,
-
-    status VARCHAR(8) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'CLOSED')),
-
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-```
-### Employees
-```PostgreSQL
-CREATE TABLE employees (
-    employee_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-
-    first_name VARCHAR(50) NOT NULL,
-    last_name VARCHAR(50) NOT NULL,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-
-    phone VARCHAR(10) NOT NULL,
-
-    street_address VARCHAR(100) NOT NULL,
-    city VARCHAR(50) NOT NULL,
-    state VARCHAR(2) NOT NULL,
-    zip_code VARCHAR(5) NOT NULL,
-
-    status VARCHAR(10) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'TERMINATED')),
-
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-
-    -- Could add role but not seeing that it would be used. 
-);
-```
-### Accounts
-```PostgreSQL
-CREATE TABLE accounts (
-    account_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
-
-    account_number VARCHAR(17) NOT NULL UNIQUE CHECK (account_number ~ '^[0-9]{1,17}$'),
-
-    account_type VARCHAR(8) NOT NULL CHECK (account_type IN ('CHECKING', 'SAVINGS')),
-
-    balance NUMERIC(11,2) NOT NULL DEFAULT 0.00 CHECK (balance >= 0),
-
-    status VARCHAR(6) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'FROZEN', 'CLOSED')),
-
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-```
-### Transactions
-* tranaction_id - the pk on Transaction table
-* account_id - customers account
-* other_account_id - if a second account is involved
-* initiated_employee_id - employee that performed Transaction
-* transaction_type
-  * deposit, withdrawal - no other account
-  * transfer in/out - customer use, between their own or other users accounts (us14)
-  * wire in/out - employee use, between their own or other users accounts (us14)
-* amount - amount of transaction
-* result_balance - accounts resulting balance 
-* transfer_id - the transaction id of the matching transaction
-* created_at - timestamp of transaction
-
-```PostgreSQL
-CREATE TABLE transactions (
-    transaction_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-
-    account_id INTEGER NOT NULL REFERENCES accounts(account_id),
-    other_account_id INTEGER REFERENCES accounts(account_id),
-
-    initiated_employee_id INTEGER REFERENCES employees(employee_id),
-    
-    transaction_type VARCHAR(12) NOT NULL
-        CHECK (
-            (
-                transaction_type IN ('DEPOSIT', 'WITHDRAWAL')
-                AND other_account_id IS NULL
-            )
-            OR
-            (
-                transaction_type IN ('TRANSFER_IN', 'TRANSFER_OUT')
-                AND other_account_id IS NOT NULL
-                AND other_account_id <> account_id
-                AND initiated_employee_id IS NULL
-                AND transfer_id IS NOT NULL
-            )
-            OR
-            (
-                transaction_type IN ('WIRE_IN', 'WIRE_OUT')
-                AND initiated_employee_id IS NOT NULL
-                AND other_account_id IS NOT NULL
-                AND other_account_id <> account_id
-                AND transfer_id IS NOT NULL
-            )
-        ),
-
-    amount NUMERIC(11,2) NOT NULL CHECK (amount > 0),
-
-    result_balance NUMERIC(11,2) NOT NULL CHECK (result_balance >= 0),
-
-    transfer_id INTEGER,
-
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-```
+All fields are required unless marked nullable. PK = primary key; FK = foreign key.
+Tables
+- customers — Customer information and credentials
+  - customer_id — INTEGER, PK, identity
+  - first_name, last_name — VARCHAR(50)
+  - username — VARCHAR(50), unique
+  - password_hash — VARCHAR(255)
+  - phone — VARCHAR(10)
+  - street_address — VARCHAR(100)
+  - city — VARCHAR(50)
+  - state — VARCHAR(2)
+  - zip_code — VARCHAR(5)
+  - status — VARCHAR(8), ACTIVE or CLOSED; defaults to ACTIVE
+  - created_at — TIMESTAMPTZ, defaults to current timestamp
+- employees — Employee information and credentials
+  - employee_id — INTEGER, PK, identity
+  - Same name, credential, contact, address and timestamp fields as customers
+  - status — VARCHAR(10), ACTIVE or TERMINATED; defaults to ACTIVE
+- accounts — Customer bank accounts
+  - account_id — INTEGER, PK, identity
+  - customer_id — INTEGER, FK to customers
+  - account_number — VARCHAR(17), unique, 1 to 17 digits; defaults to a random 12 digit number
+  - account_type — VARCHAR(8), CHECKING or SAVINGS
+  - balance — NUMERIC(11,2), nonnegative, defaults to 0.00
+  - status — VARCHAR(6), ACTIVE, FROZEN or CLOSED; defaults to ACTIVE
+  - created_at — TIMESTAMPTZ, defaults to current timestamp
+- transactions — Records of money movement
+  - transaction_id — INTEGER, PK, identity
+  - account_id — INTEGER, FK to accounts
+  - other_account_id — INTEGER, FK to accounts, nullable
+  - initiated_employee_id — INTEGER, FK to employees, nullable
+  - transaction_type — VARCHAR(12), see transaction rules below
+  - amount — NUMERIC(11,2), greater than zero
+  - result_balance — NUMERIC(11,2), nonnegative, defaults to 0.00
+  - transfer_id — TEXT, nullable; shared UUID for paired transactions in the application
+  - created_at — TIMESTAMPTZ, defaults to current timestamp
+Relationships
+- Customers → Accounts (1:M)
+- Accounts → Transactions (1:M)
+- Accounts → Transactions through other_account_id (1:M, optional on transaction)
+- Employees → Transactions (1:M, optional on transaction)
+Transaction Rules
+- DEPOSIT / WITHDRAWAL
+  - No secondary account or transfer ID
+  - Initiating employee is optional under the schema
+- TRANSFER_IN / TRANSFER_OUT
+  - Requires a secondary account different from the primary account
+  - Requires a transfer ID
+  - No initiating employee
+- WIRE_IN / WIRE_OUT
+  - Requires a secondary account different from the primary account
+  - Requires a transfer ID and initiating employee
+- Incoming and outgoing records share a transfer ID; the schema does not itself enforce pairing or UUID format.
