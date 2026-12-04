@@ -26,8 +26,16 @@ public class WireTransfer {
     private final EmployeeTransferService employeeTransferService = new EmployeeTransferService();
 
     public void create(Employee employee, Account source) {
-        Account destination = requireAccount(input.readString("Destination account number: "));
+        Account destination;
+        try {
+            destination = requireAccount(input.readString("Destination account number: "));
+        } catch (Exception e) {
+            System.out.println("Account not found");
+            return;
+        }
+        
         BigDecimal amount = input.readBigDecimal("Amount: ");
+        
         String requester = input.readRequiredString("Requested By: ");
         String reason = input.readRequiredString("Reason for the transfer: ");
 

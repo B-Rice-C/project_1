@@ -70,7 +70,12 @@ public class UserInput {
     public BigDecimal readBigDecimal(String message) {
         while (true) {
             try {
-                return new BigDecimal(readString(message));
+                BigDecimal amount = new BigDecimal(readString(message));
+                if (amount.compareTo(BigDecimal.ZERO) > 0) {
+                    return amount;
+                }
+
+                System.out.println("Failed - Please enter a positive amount greater than 0.");
             } catch (NumberFormatException e) {
                 System.out.println("Failed - Please enter a valid amount.");
             }
